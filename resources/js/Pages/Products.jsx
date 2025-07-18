@@ -1,40 +1,61 @@
 import React from 'react';
-import { Link } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
+import AppLayout from '@/Layouts/AppLayout';
+import ProductCard from '@/Components/ProductCard';
+import SidebarFilter from '@/Components/SidebarFilter';
 
-export default function Products({ products }) {
-    console.log(products);
+export default function Index({ products }) {
+    const productList = products.data ?? [];
+    const categories = ['Baseball Cap', 'Trucker Cap', 'Snapback', 'Dad Hat', 'Bucket Hat'];
+
+
     return (
-        <div className="bg-white">
-            <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24 lg:max-w-7xl lg:px-8">
-                <h2 className="text-2xl font-bold tracking-tight text-gray-900">Customers also purchased</h2>
+        <>
+            <Head title="Products" />
+            <AppLayout>
+                <div className="bg-white py-10 px-4 sm:px-6 lg:px-8">
+                    <div className="max-w-7xl mx-auto">
+                        {/* Page Heading */}
+                        <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">Explore Our Caps</h1>
 
-                <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4 xl:gap-x-8">
-                    {products.data.map((product) => (
-                        <div key={product.id} className="group relative">
-                            <Link href={route('products.show', { product: product.id })}>
-                                <img
-                                    alt={product.title}
-                                    src={product.image}
-                                    className="aspect-square w-full rounded-md bg-gray-200 object-cover group-hover:opacity-75 lg:aspect-auto lg:h-80"
-                                />
-                            </Link>
-                            <div className="mt-4 flex justify-between">
-                                <div>
-                                    <h3 className="text-sm text-gray-700">
-                                        <Link href={`/products/${product.id}`}>
-                                            <span aria-hidden="true" className="absolute inset-0" />
-                                            {product.title}
-                                        </Link>
-                                    </h3>
-                                    <p className="mt-1 text-sm text-gray-500">{product.description}</p>
+                        {/* Grid layout with sidebar + product grid */}
+                        <div className="grid grid-cols-1 lg:grid-cols-4 gap-10">
+                            {/* Sidebar */}
+                            <SidebarFilter categories={categories} />
+
+                            {/* Product Grid */}
+                            <div className="lg:col-span-3">
+                                <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
+                                    {productList.length > 0 ? (
+                                        productList.map((product) => (
+                                            <ProductCard key={product.id} product={product} />
+                                        ))
+                                    ) : (
+                                        <p className="text-gray-600 col-span-full text-center">No products found.</p>
+                                    )}
                                 </div>
-                                <p className="text-sm font-medium text-gray-900">{product.price}</p>
+
+                                {/* Pagination */}
+                                {products.links && products.links.length > 3 && (
+                                    <div className="mt-10 flex justify-center space-x-2">
+                                        {products.links.map((link, index) => (
+                                            <Link
+                                                key={index}
+                                                href={link.url || ''}
+                                                className={`px-3 py-1 rounded-md text-sm ${link.active
+                                                    ? 'bg-blue-600 text-white'
+                                                    : 'text-gray-700 hover:bg-gray-100'
+                                                    } ${!link.url ? 'pointer-events-none text-gray-400' : ''}`}
+                                                dangerouslySetInnerHTML={{ __html: link.label }}
+                                            />
+                                        ))}
+                                    </div>
+                                )}
                             </div>
                         </div>
-                    ))}
+                    </div>
                 </div>
-            </div>
-        </div >
-    )
-
+            </AppLayout>
+        </>
+    );
 }

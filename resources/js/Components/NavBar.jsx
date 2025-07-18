@@ -14,7 +14,7 @@ import { Bars3Icon, BellIcon, XMarkIcon } from '@heroicons/react/24/outline';
 const navigation = [
     { name: 'Home', href: '/', current: true },
     { name: 'About Us', href: '/about', current: false },
-    { name: 'Products', href: route('products.index'), current: false },
+    { name: 'Products', href: '/products', current: false },
 ];
 
 function classNames(...classes) {
@@ -36,14 +36,18 @@ export default function NavBar() {
                         </DisclosureButton>
                     </div>
 
-                    <div className="flex flex-1 items-center justify-center sm:items-stretch sm:justify-start">
-                        <div className="flex flex-shrink-0 items-center">
-                            <img
-                                className="h-8 w-auto"
-                                src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=500"
-                                alt="Urban Turban"
-                            />
+                    <div className="flex flex-1 items-center justify-center sm:justify-start">
+                        <div className="absolute left-1/2 transform -translate-x-1/2 sm:static sm:translate-x-0 flex flex-shrink-0 items-center">
+                            <Link href="/" aria-label="Home">
+                                <img
+                                    src="/images/logo.png"
+                                    alt="Urban Turban"
+                                    className="h-14 w-auto max-h-16 object-contain cursor-pointer"
+                                />
+                            </Link>
                         </div>
+
+
 
                         <div className="hidden sm:ml-6 sm:flex sm:space-x-8">
                             {navigation.map((item) => (
