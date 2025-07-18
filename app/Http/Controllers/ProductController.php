@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+
 
 class ProductController extends Controller
 {
@@ -12,7 +14,11 @@ class ProductController extends Controller
      */
     public function index()
     {
-        //
+        $products = Product::paginate(8);
+        return Inertia::render('Products',[
+            'products' => $products,
+
+        ]);
     }
 
     /**
@@ -36,7 +42,8 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
-        //
+             return Inertia::render('Product_detail', ['product' => $product]);
+
     }
 
     /**
