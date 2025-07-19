@@ -12,14 +12,20 @@ class ProductController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $products = Product::paginate(8);
-        return Inertia::render('Products',[
+        $perPage = $request->input('per_page', 8);
+        $products = Product::paginate($perPage);
+    
+        if ($request->wantsJson()) {
+            return response()->json($products); // 👈 This is all you need
+        }
+    
+        return Inertia::render('Products', [
             'products' => $products,
-
         ]);
     }
+    
 
     /**
      * Show the form for creating a new resource.
