@@ -16,9 +16,9 @@ class ProductController extends Controller
     {
         $perPage = $request->input('per_page', 8);
         $products = Product::paginate($perPage);
-    
+
         if ($request->wantsJson()) {
-            return response()->json($products); // 👈 This is all you need
+            return response()->json($products); // 
         }
     
         return Inertia::render('Products', [

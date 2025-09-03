@@ -28,7 +28,7 @@ const categories = [
     },
 ];
 
-export default function FeaturedCategories() {
+export default function FeaturedCategories() { 
     return (
         <section className="py-20 bg-gradient-to-r from-gray-100 via-gray-50 to-white">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

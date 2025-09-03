@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Laravel\Socialite\Facades\Socialite;
+use Illuminate\Support\Str;
+
+class GoogleController extends Controller
+{
+    public function redirect()
+    {
+        return Socialite::driver('google')->redirect();
+        // If you’re behind a proxy or using API-only flows, use ->stateless()
+    }
+
+    public function callback()
+    {
+        $google = Socialite::driver('google')->stateless()->user();
+
+        // Optional: store Google id on the user model
+        $user = User::updateOrCreate(
+            ['email' => $google->getEmail()],
+            [
+                'name' => $google->getName() ?: $google->getNickname() ?: 'Google User',
+                'google_id' => $google->getId(),
+                // set a random password so the column is not null
+                'password' => bcrypt(Str::random(32)),
+                // optionally: 'avatar' => $google->getAvatar(),
+            ]
+        );
+
+        Auth::login($user, remember: true);
+
+        return redirect()->intended('/'); // or your dashboard route
+    }
+}
