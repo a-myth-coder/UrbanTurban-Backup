@@ -31,6 +31,9 @@ class GoogleController extends Controller
                 // optionally: 'avatar' => $google->getAvatar(),
             ]
         );
+        if ($user->wasRecentlyCreated) {
+    event(new Registered($user));
+}
 
         Auth::login($user, remember: true);
 
