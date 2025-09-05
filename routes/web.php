@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
 use Illuminate\Foundation\Application;
@@ -32,5 +33,11 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+Route::get('/cart', [CartController::class,'index'])->name('cart.index');
+Route::post('/cart/add/{variantId}', [CartController::class,'add'])->name('cart.add');
+Route::post('/cart/update/{itemId}', [CartController::class,'update'])->name('cart.update');
+Route::delete('/cart/remove/{itemId}', [CartController::class,'remove'])->name('cart.remove');
+Route::delete('/cart/clear', [CartController::class,'clear'])->name('cart.clear');
 
 require __DIR__.'/auth.php';

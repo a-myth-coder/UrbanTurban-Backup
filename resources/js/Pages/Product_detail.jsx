@@ -1,116 +1,168 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Head } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import { Heart } from 'lucide-react';
 
 export default function Show({ product }) {
-    const discount = product.original_price
-        ? Math.round(((product.original_price - product.price) / product.original_price) * 100)
-        : null;
+    const name = product?.name ?? 'Product';
+    const price = Number(product?.price ?? 0);
+    const description = product?.description ?? '';
+    const categories = Array.isArray(product?.categories) ? product.categories : [];
+    const original = product?.original_price ?? product?.compare_at_price ?? null;
+    const discount = original ? Math.max(0, Math.round(((original - price) / original) * 100)) : null;
 
-    // Simulated gallery images (you can replace with product.gallery if available)
-    const galleryImages = product.images ?? [
-        '/images/trucker.jpg',
-        '/images/trucker.jpg',
-        '/images/trucker.jpg',
-    ];
+    // gallery is already ordered with variant image first by the controller
+    const gallery = useMemo(() => {
+        const urls = (Array.isArray(product?.images) ? product.images : [])
+            .map(i => i?.url)
+            .filter(Boolean);
+        if (urls.length) return urls;
+        if (product?.image_url) return [product.image_url];
+        return ['/images/placeholder.png'];
+    }, [product]);
 
-    const [selectedImage, setSelectedImage] = useState(galleryImages[0]);
+    const [selected, setSelected] = useState(gallery[0]);
 
     return (
         <>
-            <Head title={product.title} />
+            <Head title={name} />
             <AppLayout>
-                <div className="max-w-7xl mx-auto px-4 py-10 relative">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                        {/* Image Gallery */}
-                        <div>
-                            <div className="relative bg-gray-100 rounded-xl overflow-hidden group">
-                                {discount && (
-                                    <div className="absolute top-4 left-4 bg-green-600 text-white text-xs px-2 py-1 rounded shadow">
-                                        {discount}% OFF
-                                    </div>
-                                )}
-                                <img
-                                    src={selectedImage}
-                                    alt={product.title}
-                                    className="w-full h-full object-cover rounded-xl transition-transform duration-300 group-hover:scale-105"
-                                />
-                            </div>
+                <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+                    {!!categories.length && (
+                        <div className="mb-6 flex flex-wrap gap-2">
+                            {categories.map((c) => (
+                                <span key={c.slug ?? c.name} className="inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
+                                    {c.name}
+                                </span>
+                            ))}
+                        </div>
+                    )}
 
-                            {/* Thumbnail Slider */}
-                            <div className="mt-4 flex gap-2 overflow-x-auto">
-                                {galleryImages.map((img, index) => (
+                    {/* 60/40 main row */}
+                    <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12 items-stretch">
+                        {/* LEFT (60%) */}
+                        <div className="lg:col-span-3 h-full">
+                            <div className="h-full rounded-2xl bg-white shadow-sm p-4 flex flex-col">
+                                {discount && (
+                                    <span className="mb-2 inline-block rounded bg-green-600 px-2 py-0.5 text-[11px] font-semibold text-white">
+                                        {discount}% OFF
+                                    </span>
+                                )}
+                                {/* Main image */}
+                                <div className="flex-1 grid place-items-center bg-gray-50 rounded-xl">
                                     <img
-                                        key={index}
-                                        src={img}
-                                        onClick={() => setSelectedImage(img)}
-                                        className={`w-20 h-20 object-cover rounded-lg border-2 cursor-pointer transition ${selectedImage === img ? 'border-pink-500' : 'border-transparent'
-                                            }`}
-                                        alt={`Thumb ${index}`}
+                                        src={`${selected ?? product?.image_url}?pid=${product?.id ?? ''}`}
+                                        alt={name}
+                                        className="max-h-[92%] max-w-[92%] object-contain"
+                                        loading="eager"
                                     />
-                                ))}
+                                </div>
+
+                                {/* Mobile thumbnails directly under main image */}
+                                <div className="mt-3 flex gap-2 overflow-x-auto md:hidden">
+                                    {gallery.map((url, i) => (
+                                        <button
+                                            key={i}
+                                            onClick={() => setSelected(url)}
+                                            type="button"
+                                            className="rounded-lg bg-white shadow-sm transition hover:shadow"
+                                            aria-label={`Thumb ${i + 1}`}
+                                            title={`Image ${i + 1}`}
+                                        >
+                                            <div className="h-16 w-16 grid place-items-center bg-gray-50 rounded-lg">
+                                                <img
+                                                    src={`${url}?m=${i}`}
+                                                    alt={`Thumbnail ${i + 1}`}
+                                                    className="max-h-[88%] max-w-[88%] object-contain"
+                                                    loading="lazy"
+                                                />
+                                            </div>
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
                         </div>
 
-                        {/* Product Info */}
-                        <div className="flex flex-col justify-between">
+                        {/* RIGHT (40%) */}
+                        <div className="lg:col-span-2 h-full flex flex-col">
                             <div>
-                                <h2 className="text-gray-500 text-sm uppercase tracking-wide">{product.brand}</h2>
-                                <h1 className="text-2xl font-bold text-gray-900 mt-1">{product.title}</h1>
+                                <h1 className="text-2xl sm:text-3xl font-semibold text-gray-900 leading-tight">{name}</h1>
 
-                                <div className="mt-2 flex items-center gap-1 text-yellow-500 text-sm">
-                                    {'⭐'.repeat(4)}<span className="text-gray-500 ml-2">(123 reviews)</span>
+                                <div className="mt-2 flex items-center gap-2 text-yellow-500 text-sm">
+                                    <span aria-hidden>⭐⭐⭐⭐☆</span>
+                                    <span className="text-gray-500">(123 reviews)</span>
                                 </div>
 
                                 <div className="mt-4 flex items-center gap-3">
-                                    <span className="text-xl font-bold text-pink-600">₹{product.price}</span>
-                                    {product.original_price && (
+                                    <span className="text-2xl font-bold text-pink-600">₹{price.toFixed(2)}</span>
+                                    {original && (
                                         <>
-                                            <span className="line-through text-gray-400 text-sm">
-                                                ₹{product.original_price}
-                                            </span>
-                                            <span className="text-green-600 text-sm font-medium">
-                                                {discount}% OFF
-                                            </span>
+                                            <span className="text-sm text-gray-400 line-through">₹{Number(original).toFixed(2)}</span>
+                                            <span className="text-sm font-medium text-green-600">{discount}% OFF</span>
                                         </>
                                     )}
                                 </div>
 
-                                <div className="mt-6">
-                                    <h4 className="text-sm font-medium mb-1">Product Details</h4>
-                                    <p className="text-gray-700 text-sm leading-relaxed">{product.description}</p>
-                                </div>
+                                {description && (
+                                    <div className="mt-6">
+                                        <h4 className="text-sm font-medium mb-1">Product Details</h4>
+                                        <p className="text-gray-700 text-sm leading-relaxed">{description}</p>
+                                    </div>
+                                )}
 
-                                <div className="mt-6 text-sm text-gray-500 space-y-1">
-                                    <p>✅ Free shipping on orders over ₹500</p>
-                                    <p>🔁 7-day easy returns</p>
-                                    <p>🔒 100% secure payments</p>
-                                </div>
+                                <ul className="mt-6 space-y-1 text-sm text-gray-600">
+                                    <li>✅ Free shipping on orders over ₹500</li>
+                                    <li>🔁 7-day easy returns</li>
+                                    <li>🔒 100% secure payments</li>
+                                </ul>
                             </div>
 
-                            {/* Desktop Buttons */}
-                            <div className="mt-8 hidden md:flex gap-4">
-                                <button className="flex-1 bg-pink-600 hover:bg-pink-700 text-white font-semibold py-3 rounded-md text-sm transition">
+                            {/* Desktop CTAs only */}
+                            <div className="mt-auto pt-6 hidden md:flex gap-3">
+                                <button className="flex-1 rounded-md bg-pink-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-pink-700 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:ring-offset-2">
                                     Add to Bag
                                 </button>
-                                <button className="p-3 border rounded-md hover:text-red-500 transition">
-                                    <Heart className="w-5 h-5" />
+                                <button className="rounded-md border px-3 py-3 text-gray-700 transition hover:text-red-500 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2" aria-label="Add to wishlist">
+                                    <Heart className="h-5 w-5" />
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    {/* Mobile Sticky CTA */}
-                    <div className="fixed bottom-0 left-0 right-0 bg-white border-t shadow-md px-4 py-3 z-50 md:hidden">
-                        <div className="flex gap-4">
-                            <button className="flex-1 bg-pink-600 hover:bg-pink-700 text-white font-semibold py-3 rounded-md text-sm transition">
-                                Add to Bag
-                            </button>
-                            <button className="p-3 border rounded-md hover:text-red-500 transition">
-                                <Heart className="w-5 h-5" />
-                            </button>
+                    {/* Desktop thumbnails (no pink border; soft hover) */}
+                    <div className="mt-5 hidden md:block">
+                        <div className="flex gap-2 sm:gap-3 overflow-x-auto">
+                            {gallery.map((url, i) => (
+                                <button
+                                    key={i}
+                                    onClick={() => setSelected(url)}
+                                    type="button"
+                                    className="rounded-lg bg-white shadow-sm transition hover:shadow"
+                                    aria-label={`Thumb ${i + 1}`}
+                                >
+                                    <div className="h-20 w-20 grid place-items-center bg-gray-50 rounded-lg">
+                                        <img
+                                            src={`${url}?d=${i}`}
+                                            alt={`Thumbnail ${i + 1}`}
+                                            className="max-h-[90%] max-w-[90%] object-contain"
+                                            loading="lazy"
+                                        />
+                                    </div>
+                                </button>
+                            ))}
                         </div>
+                    </div>
+                </div>
+
+                {/* Mobile sticky CTA ONLY */}
+                <div className="fixed inset-x-0 bottom-0 z-50 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 border-t md:hidden">
+                    <div className="mx-auto max-w-6xl px-4 py-3 flex gap-3">
+                        <button className="flex-1 rounded-md bg-pink-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-pink-700">
+                            Add to Bag
+                        </button>
+                        <button className="rounded-md border px-3 py-3 text-gray-700 transition hover:text-red-500" aria-label="Add to wishlist">
+                            <Heart className="h-5 w-5" />
+                        </button>
                     </div>
                 </div>
             </AppLayout>

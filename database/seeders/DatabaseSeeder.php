@@ -21,6 +21,8 @@ class DatabaseSeeder extends Seeder
              'phone' => '9876543210'
         ]);
 
-        $this->call(ProductSeeder::class);
+        $this->call([
+            CategorySeeder::class,
+            ProductSeeder::class]);
     }
 }

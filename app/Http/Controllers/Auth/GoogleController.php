@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
 use Illuminate\Support\Str;
+use Illuminate\Auth\Events\Registered; 
 
 class GoogleController extends Controller
 {
@@ -36,6 +37,8 @@ class GoogleController extends Controller
 }
 
         Auth::login($user, remember: true);
+        app(\App\Services\CartService::class)->adoptSessionCartToUser($user->id, session()->getId());
+
 
         return redirect()->intended('/'); // or your dashboard route
     }
